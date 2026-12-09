@@ -181,7 +181,7 @@ has_layer :: (name: string) -> bool {
 
 // What we want to receive
 make_debug_messenger_info :: () -> VkDebugUtilsMessengerCreateInfoEXT {
-    return .{
+    return {
         messageSeverity = .WARNING_BIT_EXT | .ERROR_BIT_EXT,
         messageType     = .GENERAL_BIT_EXT | .VALIDATION_BIT_EXT | .PERFORMANCE_BIT_EXT,
         pfnUserCallback = vulkan_debug_callback, // pfn: pointer to function
@@ -444,7 +444,7 @@ create_swapchain :: () {
 
     swapchain_extent = caps.currentExtent;
     if caps.currentExtent.width == 0xFFFF_FFFF {
-        swapchain_extent = .{width = window_width, height = window_height};
+        swapchain_extent = {width = window_width, height = window_height};
     }
 
     // Minimized window
@@ -490,7 +490,7 @@ create_swapchain :: () {
             image    = it,
             viewType = ._2D,
             format   = swapchain_format,
-            subresourceRange = .{aspectMask = .COLOR_BIT, levelCount = 1, layerCount = 1},
+            subresourceRange = {aspectMask = .COLOR_BIT, levelCount = 1, layerCount = 1},
         };
         view_result := vkCreateImageView(device, *view_info, null, *swapchain_image_views[it_index]);
         assert(view_result == .SUCCESS, "vkCreateImageView failed: %", view_result);
@@ -609,8 +609,8 @@ create_pipeline :: () {
 
     // Both entry points come out of the same SPIR-V module, they just differ in stage.
     stages := VkPipelineShaderStageCreateInfo.[
-        .{stage = .VERTEX_BIT,   module = shader_module, pName = "vertex_main".data},
-        .{stage = .FRAGMENT_BIT, module = shader_module, pName = "fragment_main".data},
+        {stage = .VERTEX_BIT,   module = shader_module, pName = "vertex_main".data},
+        {stage = .FRAGMENT_BIT, module = shader_module, pName = "fragment_main".data},
     ];
 
     // Just a triangle in this example, so vertices are contsnats insider the shader, nothing to describe here.
@@ -783,7 +783,7 @@ record_command_buffer :: (command_buffer: VkCommandBuffer, image_index: u32) {
     vkCmdPipelineBarrier2(command_buffer, *to_attachment_dependency);
 
     clear_value: VkClearValue;
-    clear_value.color._float32 = .[0.02, 0.02, 0.05, 1.0];
+    clear_value.color._float32 = [0.02, 0.02, 0.05, 1.0];
 
     color_attachment := VkRenderingAttachmentInfo.{
         imageView   = swapchain_image_views[image_index],
@@ -795,7 +795,7 @@ record_command_buffer :: (command_buffer: VkCommandBuffer, image_index: u32) {
 
     // Dynamic rendering: we describe the attachments right here
     rendering_info := VkRenderingInfo.{
-        renderArea           = .{extent = swapchain_extent},
+        renderArea           = {extent = swapchain_extent},
         layerCount           = 1,
         colorAttachmentCount = 1,
         pColorAttachments    = *color_attachment,
